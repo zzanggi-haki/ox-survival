@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#eaf5ff">
+<title>OX 서바이벌</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;800;900&display=swap">
+<link rel="stylesheet" href="css/looks.css">
+<style>
+:root{--o:#2f6bff;--x:#ff4d5e;--ink:#1d2340;--mute:#8a90b0;--line:#e3e8f6;--soft:#f1f3fa}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overscroll-behavior:none}
+body{font-family:'Noto Sans KR',system-ui,sans-serif;color:var(--ink);background:linear-gradient(180deg,#eaf5ff,#fff 55%);
+  padding:max(16px,env(safe-area-inset-top)) 18px max(16px,env(safe-area-inset-bottom));display:flex;flex-direction:column;user-select:none;-webkit-user-select:none}
+button{font:inherit;border:0;background:none;color:inherit;cursor:pointer}
+.hide{display:none!important}
+.scr{flex:1;display:flex;flex-direction:column;gap:12px;max-width:460px;width:100%;margin:0 auto;min-height:0}
+.logo{font-size:20px;font-weight:900;text-align:center}.logo span{color:var(--o)}.logo i{font-style:normal;color:var(--x)}
+.preview{display:flex;flex-direction:column;align-items:center;gap:8px;padding-top:26px}
+.tag{font-weight:800;font-size:13px;background:#fff;padding:2px 10px 3px;border-radius:999px;box-shadow:0 2px 6px rgba(29,35,64,.08)}
+.inp{height:48px;border-radius:14px;border:2px solid var(--line);background:#fff;font:800 17px 'Noto Sans KR';padding:0 14px;width:100%;outline:none}
+.inp:focus{border-color:var(--o)}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);background:var(--soft);border-radius:12px;padding:4px;gap:4px}
+.tabs button{padding:8px 0;border-radius:9px;font-size:14px;font-weight:800;color:#6b7194}
+.tabs .on{background:#fff;color:var(--ink);box-shadow:0 2px 6px rgba(29,35,64,.1)}
+.sw{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;padding:4px}
+.sw button{aspect-ratio:1;border-radius:50%;box-shadow:inset -3px -4px 0 rgba(0,0,0,.15)}
+.sw .on{outline:3px solid var(--ink);outline-offset:2px}
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.opt{border:2px solid var(--line);border-radius:14px;padding:12px 0 6px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;font-weight:800;color:#6b7194;background:#fff}
+.opt.on{border-color:var(--ink);color:var(--ink);background:#f6f9ff}
+.btn{height:56px;border-radius:16px;background:var(--o);color:#fff;font-weight:900;font-size:18px;width:100%}
+.btn:disabled{opacity:.4}
+.note{font-size:13px;color:var(--mute);text-align:center;line-height:1.55;font-weight:600}
+.center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center}
+.center h2{font-size:23px;font-weight:900}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-height:120px;overflow:hidden}
+.chip{display:flex;gap:5px;align-items:center;background:#fff;border-radius:999px;padding:4px 10px 4px 5px;font-size:12px;font-weight:800;box-shadow:0 2px 6px rgba(29,35,64,.08)}
+.rule{background:var(--soft);border-radius:14px;padding:12px 14px;font-size:14px;font-weight:700;line-height:1.75;color:#4b5175}
+/* 플레이 */
+.me-row{display:flex;justify-content:space-between;align-items:center;padding-top:14px}
+.me-chip{display:flex;gap:8px;align-items:center;font-weight:800;font-size:16px}
+.lives{font-size:22px;letter-spacing:2px}
+.pq{background:#fff;border-radius:16px;padding:12px 14px;box-shadow:0 6px 18px rgba(29,35,64,.1)}
+.pq small{font-size:12px;font-weight:800;color:var(--mute)}
+.pq p{font-size:18px;font-weight:900;line-height:1.35;margin-top:3px}
+.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--ink);border-radius:99px}
+.where{text-align:center;font-size:16px;font-weight:800;padding:11px;border-radius:14px;background:var(--soft);color:#6b7194;transition:.15s}
+.where.o{background:#e5edff;color:var(--o)}.where.x{background:#ffe7ea;color:var(--x)}
+.where.good{background:#e4f7ec;color:#1aa364}.where.bad{background:#ffe7ea;color:var(--x)}
+.pad{flex:1;display:grid;place-items:center;min-height:200px;touch-action:none}
+.joy{width:min(62vw,230px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#f1f3fa 0 60%,#e3e8f6 61%);position:relative;box-shadow:inset 0 4px 12px rgba(0,0,0,.06);touch-action:none}
+.knob{position:absolute;width:42%;aspect-ratio:1;border-radius:50%;left:29%;top:29%;box-shadow:0 8px 18px rgba(0,0,0,.2),inset -6px -8px 0 rgba(0,0,0,.15);transition:transform .08s}
+.joy.lock{opacity:.45}
+.hint{text-align:center;font-size:12px;color:var(--mute);font-weight:700}
+/* 관객석 */
+body.out{background:linear-gradient(180deg,#2b2160,#4c3ab0 70%,#6a55d8);color:#fff}
+.outhead{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.12);border-radius:16px;padding:12px}
+.outhead b{font-size:17px;font-weight:900;display:block}.outhead small{font-size:13px;color:#d6d0ff}
+.live{background:rgba(255,255,255,.12);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.live .lbl{font-size:12px;font-weight:800;color:#c4bbff}
+.live .q{font-size:15px;font-weight:800;line-height:1.4}
+.split{display:flex;height:32px;border-radius:10px;overflow:hidden;font-size:13px;font-weight:900;background:rgba(255,255,255,.15)}
+.split div{display:grid;place-items:center;transition:width .3s;white-space:nowrap;overflow:hidden}
+.big{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.rbtn{height:130px;border-radius:22px;background:#fff;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-weight:900;font-size:17px;box-shadow:0 8px 0 rgba(0,0,0,.18);transition:transform .08s}
+.rbtn:active,.rbtn.pop{transform:translateY(5px);box-shadow:0 3px 0 rgba(0,0,0,.18)}
+.rbtn em{font-style:normal;font-size:48px;line-height:1}.rbtn.y{background:#ffd43b}
+body.out .note{color:#d6d0ff}
+.card2{background:var(--soft);border-radius:16px;padding:12px;display:flex;align-items:center;gap:12px;width:100%;text-align:left}
+.card2 b{font-size:17px;display:block}.card2 small{color:var(--mute);font-weight:700;font-size:13px}
+.banner{font-size:36px;font-weight:900;color:#fff;border-radius:18px;padding:6px 22px}
+.banner.o{background:var(--o)}.banner.x{background:var(--x)}
+</style>
+</head>
+<body>
+<!-- 입장 -->
+<section class="scr hide" id="sEntry">
+  <div class="logo"><span>O</span><i>X</i> 서바이벌</div>
+  <div class="preview"><div id="pv"></div><div class="tag" id="pvName">이름</div></div>
+  <input class="inp" id="name" maxlength="8" placeholder="이름 (최대 8자)" autocomplete="off">
+  <div class="tabs" id="tabs"><button data-t="color" class="on">색깔</button><button data-t="eye">눈</button><button data-t="hat">모자</button></div>
+  <div id="opts"></div>
+  <div style="flex:1"></div>
+  <button class="btn" id="joinBtn">입장하기</button>
+</section>
+
+<!-- 대기 -->
+<section class="scr hide" id="sWait">
+  <div class="logo"><span>O</span><i>X</i> 서바이벌</div>
+  <div class="center">
+    <div id="wBall"></div>
+    <h2 id="wTitle">입장 완료!</h2>
+    <div class="note" id="wNote">강사가 시작하면 이 화면이<br>조이스틱으로 바뀌어요</div>
+    <div class="chips" id="chips"></div>
+    <button class="note" id="relook" style="text-decoration:underline">꾸미기 다시 하기</button>
+  </div>
+  <div class="rule">🕹️ 조이스틱으로 공을 굴려요<br>⏱️ 시간 안에 O 또는 X 구역으로<br>❤️ 틀리면 하트 하나, 다 잃으면 관객석</div>
+</section>
+
+<!-- 플레이 -->
+<section class="scr hide" id="sPlay">
+  <div class="me-row"><div class="me-chip"><div id="mBall"></div><span id="mName"></span></div><div class="lives" id="mLives"></div></div>
+  <div class="pq"><small id="pqNo"></small><p id="pqT"></p></div>
+  <div class="bar"><i id="pBar"></i></div>
+  <div class="where" id="where">가운데에서 출발!</div>
+  <div class="pad"><div class="joy" id="joy"><div class="knob" id="knob"></div></div></div>
+  <div class="hint">프로젝터를 보면서 조이스틱으로 굴려요. 조이스틱 위 = 화면 위</div>
+</section>
+
+<!-- 관객석 -->
+<section class="scr hide" id="sOut">
+  <div class="outhead"><div id="oBall"></div><div><b id="oTitle">🏟️ 관객석으로 이동!</b><small id="oSub"></small></div></div>
+  <div class="live">
+    <div class="lbl" id="oNo"></div>
+    <div class="q" id="oQ">다음 문제를 기다리는 중</div>
+    <div class="split"><div id="oO" style="width:50%;background:var(--o)">O</div><div id="oX" style="width:50%;background:var(--x)">X</div></div>
+    <div class="lbl" id="oAlive"></div>
+  </div>
+  <div class="big">
+    <button class="rbtn y" data-k="clap"><em>👏</em>박수</button>
+    <button class="rbtn" data-k="cheer"><em>📣</em>응원</button>
+  </div>
+  <div class="note">누를 때마다 프로젝터의 내 공 위로<br>리액션이 떠올라요</div>
+</section>
+
+<!-- 결과 · 안내 -->
+<section class="scr hide" id="sEnd">
+  <div class="logo"><span>O</span><i>X</i> 서바이벌</div>
+  <div class="center" id="endBox"></div>
+</section>
+
+<script type="module" src="js/player.js"></script>
+</body>
+</html>

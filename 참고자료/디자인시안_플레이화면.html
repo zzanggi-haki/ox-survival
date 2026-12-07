@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OX 서바이벌 — 플레이 화면 디자인 시안</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;800;900&display=swap">
+<style>
+  :root{
+    --o:#2f6bff; --x:#ff4d5e; --ink:#1d2340; --card:#ffffff;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:Pretendard,'Noto Sans KR',system-ui,sans-serif;background:#141a33;color:#fff;
+    min-height:100vh;display:flex;gap:28px;align-items:center;justify-content:center;padding:28px;
+  }
+  .col{display:flex;flex-direction:column;gap:10px}
+  .cap{font-size:13px;color:#9aa3c7;letter-spacing:.02em}
+  /* 프로젝터 화면 */
+  .stage{
+    position:relative;width:min(1180px,calc(100vw - 420px));aspect-ratio:16/9;border-radius:18px;overflow:hidden;
+    background:linear-gradient(180deg,#9fd3ff 0%,#d9efff 55%,#f5fbff 100%);
+    box-shadow:0 30px 80px rgba(0,0,0,.45);
+  }
+  .stage canvas{display:block}
+  .label{
+    font-weight:800;font-size:12px;color:var(--ink);background:rgba(255,255,255,.92);
+    padding:2px 7px 3px;border-radius:999px;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.12);
+    display:flex;gap:4px;align-items:center;transform:translateY(-4px);transition:transform .2s;
+  }
+  .label .h{font-size:10px;letter-spacing:-1px}
+  .label.me{background:#ffd43b}
+  .label.hit{animation:hit .5s 2}
+  @keyframes hit{50%{transform:translateY(-10px) scale(1.15);background:#ff4d5e;color:#fff}}
+  .react{font-size:22px;pointer-events:none}
+  .seatname{font-size:10px;font-weight:700;color:#fff;background:rgba(40,30,80,.55);padding:1px 6px;border-radius:999px}
+
+  .hud{position:absolute;inset:0;pointer-events:none;z-index:3}
+  .brand{
+    position:absolute;left:22px;top:18px;display:flex;flex-direction:column;gap:6px;
+  }
+  .brand b{font-size:22px;font-weight:900;color:var(--ink);letter-spacing:-.02em}
+  .brand b span{color:var(--o)} .brand b i{font-style:normal;color:var(--x)}
+  .pill{display:inline-flex;gap:6px;align-items:center;background:var(--ink);color:#fff;font-weight:800;font-size:14px;padding:6px 12px;border-radius:999px;width:max-content}
+  .pill small{opacity:.6;font-weight:600}
+  .q{
+    position:absolute;left:50%;top:18px;transform:translateX(-50%);
+    background:var(--card);color:var(--ink);border-radius:18px;padding:14px 26px 16px;min-width:46%;max-width:60%;
+    text-align:center;box-shadow:0 10px 30px rgba(29,35,64,.18);
+  }
+  .q .no{font-size:13px;font-weight:800;color:#8a90b0;margin-bottom:4px}
+  .q .t{font-size:28px;font-weight:900;letter-spacing:-.02em;line-height:1.25}
+  .timer{position:absolute;right:22px;top:16px;display:flex;flex-direction:column;align-items:center;gap:8px}
+  .ring{position:relative;width:86px;height:86px}
+  .ring svg{transform:rotate(-90deg)}
+  .ring .n{position:absolute;inset:0;display:grid;place-items:center;font-size:32px;font-weight:900;color:var(--ink)}
+  .ring.low .n{color:var(--x)}
+  .alive{background:#fff;color:var(--ink);font-weight:800;font-size:13px;padding:5px 10px;border-radius:999px;box-shadow:0 4px 12px rgba(0,0,0,.1)}
+  .alive b{color:#1aa364}
+  .banner{
+    position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) scale(.6);opacity:0;
+    font-size:64px;font-weight:900;color:#fff;padding:10px 40px;border-radius:24px;transition:all .35s cubic-bezier(.2,1.6,.4,1);
+    text-shadow:0 4px 0 rgba(0,0,0,.15);
+  }
+  .banner.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  .banner.o{background:var(--o)} .banner.x{background:var(--x)}
+  .stands{position:absolute;left:22px;bottom:18px;background:rgba(29,35,64,.82);color:#fff;border-radius:14px;padding:8px 12px;font-size:13px;font-weight:700}
+  .stands span{opacity:.65;font-weight:600}
+  .speed{position:absolute;right:22px;bottom:18px;background:rgba(255,255,255,.9);color:var(--ink);border-radius:14px;padding:8px 12px;font-size:12px;font-weight:700}
+
+  /* 폰 화면 */
+  .phone{
+    width:300px;height:620px;border-radius:44px;background:#0d1124;padding:14px;box-shadow:0 30px 80px rgba(0,0,0,.45);border:2px solid #2a3157;
+  }
+  .screen{
+    width:100%;height:100%;border-radius:32px;overflow:hidden;background:linear-gradient(180deg,#eaf5ff,#ffffff 60%);
+    color:var(--ink);display:flex;flex-direction:column;padding:22px 18px 18px;gap:12px;position:relative;
+  }
+  .me-row{display:flex;justify-content:space-between;align-items:center}
+  .me-chip{display:flex;gap:8px;align-items:center;font-weight:800}
+  .dot{width:26px;height:26px;border-radius:50%;box-shadow:inset -4px -5px 0 rgba(0,0,0,.18)}
+  .lives{font-size:20px;letter-spacing:2px}
+  .pq{background:#fff;border-radius:16px;padding:12px 14px;box-shadow:0 6px 18px rgba(29,35,64,.1)}
+  .pq small{font-size:11px;font-weight:800;color:#8a90b0}
+  .pq p{font-size:17px;font-weight:900;line-height:1.3;margin-top:3px}
+  .bar{height:8px;border-radius:99px;background:#e3e8f6;overflow:hidden}
+  .bar i{display:block;height:100%;background:var(--ink);border-radius:99px;transition:width .2s linear}
+  .where{
+    text-align:center;font-size:15px;font-weight:800;padding:10px;border-radius:14px;background:#f1f3fa;color:#6b7194;
+  }
+  .where.o{background:#e5edff;color:var(--o)} .where.x{background:#ffe7ea;color:var(--x)}
+  .pad{flex:1;display:grid;place-items:center}
+  .joy{width:170px;height:170px;border-radius:50%;background:radial-gradient(circle,#f1f3fa 0 60%,#e3e8f6 61%);position:relative;box-shadow:inset 0 4px 12px rgba(0,0,0,.06)}
+  .knob{position:absolute;width:70px;height:70px;border-radius:50%;left:50px;top:50px;transition:transform .15s;box-shadow:0 8px 18px rgba(0,0,0,.2), inset -6px -8px 0 rgba(0,0,0,.15)}
+  .hint{text-align:center;font-size:12px;color:#8a90b0;font-weight:600}
+</style>
+<script type="importmap">
+{"imports":{"three":"./app/public/vendor/three.module.js"}}
+</script>
+</head>
+<body>
+
+<div class="col">
+  <div class="cap">① 프로젝터 화면 (강사 노트북)</div>
+  <div class="stage" id="stage">
+    <div class="hud">
+      <div class="brand">
+        <b><span>O</span><i>X</i> 서바이벌</b>
+        <div class="pill">ROUND <span id="round">3</span> <small>/ 10</small></div>
+      </div>
+      <div class="q"><div class="no" id="qno">Q3</div><div class="t" id="qt">문어의 심장은 1개다</div></div>
+      <div class="timer">
+        <div class="ring" id="ring">
+          <svg width="86" height="86"><circle cx="43" cy="43" r="37" stroke="#ffffff" stroke-width="9" fill="rgba(255,255,255,.85)"/>
+          <circle id="arc" cx="43" cy="43" r="37" stroke="#1d2340" stroke-width="9" fill="none" stroke-linecap="round" stroke-dasharray="232.5" stroke-dashoffset="0"/></svg>
+          <div class="n" id="sec">8</div>
+        </div>
+        <div class="alive">생존 <b id="alive">12</b> / 12</div>
+      </div>
+      <div class="banner" id="banner">정답은 X!</div>
+      <div class="stands">🏟️ 관객석 <span id="standsN">0명</span> · 👏 박수 · 📣 응원</div>
+      <div class="speed">게임 속도: 보통 · 최대 30명</div>
+    </div>
+  </div>
+</div>
+
+<div class="col">
+  <div class="cap">② 참가자 폰 (조작 화면)</div>
+  <div class="phone"><div class="screen">
+    <div class="me-row">
+      <div class="me-chip"><div class="dot" style="background:#ffb020"></div>장기</div>
+      <div class="lives" id="plives">❤️❤️</div>
+    </div>
+    <div class="pq"><small id="pqno">Q3 · ROUND 3/10</small><p id="pqt">문어의 심장은 1개다</p></div>
+    <div class="bar"><i id="pbar" style="width:100%"></i></div>
+    <div class="where" id="where">아직 구역 밖이에요</div>
+    <div class="pad"><div class="joy"><div class="knob" id="knob" style="background:#ffb020"></div></div></div>
+    <div class="hint">조이스틱으로 굴려서 O 또는 X 구역 안으로!</div>
+  </div></div>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { CSS2DRenderer, CSS2DObject } from './app/public/vendor/CSS2DRenderer.js';
+import { makeEyes, makeHat } from './app/public/js/scene.js';
+
+const stage = document.getElementById('stage');
+const W = () => stage.clientWidth, H = () => stage.clientHeight;
+
+const renderer = new THREE.WebGLRenderer({antialias:true, alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setSize(W(),H());
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+stage.prepend(renderer.domElement);
+
+const labelR = new CSS2DRenderer();
+labelR.setSize(W(),H());
+Object.assign(labelR.domElement.style,{position:'absolute',top:0,left:0,pointerEvents:'none',zIndex:'1'});
+stage.insertBefore(labelR.domElement, stage.querySelector('.hud'));
+
+const scene = new THREE.Scene();
+const VIEW = 8.9;
+const cam = new THREE.OrthographicCamera();
+function fit(){
+  const a = W()/H();
+  Object.assign(cam,{left:-VIEW*a,right:VIEW*a,top:VIEW,bottom:-VIEW,near:0.1,far:200});
+  cam.updateProjectionMatrix();
+  renderer.setSize(W(),H()); labelR.setSize(W(),H());
+}
+cam.position.set(15,16,19); cam.lookAt(0.4,0,-4.2);
+fit(); addEventListener('resize',fit);
+
+scene.add(new THREE.HemisphereLight(0xffffff,0xb9c6e6,1.6));
+const sun = new THREE.DirectionalLight(0xffffff,2.2);
+sun.position.set(8,18,10); sun.castShadow = true;
+sun.shadow.mapSize.set(2048,2048);
+Object.assign(sun.shadow.camera,{left:-16,right:16,top:16,bottom:-16});
+scene.add(sun);
+
+const toon = (c)=>{
+  const g = new THREE.DataTexture(new Uint8Array([90,170,255]),3,1,THREE.RedFormat);
+  g.minFilter=g.magFilter=THREE.NearestFilter; g.needsUpdate=true;
+  return new THREE.MeshToonMaterial({color:c,gradientMap:g});
+};
+
+// 바닥 플랫폼
+const plat = new THREE.Mesh(new THREE.BoxGeometry(22,1,13),
+  [toon(0xe2d8c3),toon(0xe2d8c3),toon(0xfbf7ee),toon(0xd3c7ae),toon(0xe2d8c3),toon(0xe2d8c3)]);
+plat.position.y=-0.5; plat.receiveShadow=true; scene.add(plat);
+
+// 구역
+function zone(x,color){
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(9,11), new THREE.MeshBasicMaterial({color,transparent:true,opacity:.18}));
+  m.rotation.x=-Math.PI/2; m.position.set(x,0.01,0); scene.add(m);
+  const edge = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(9,0.02,11)), new THREE.LineBasicMaterial({color}));
+  edge.position.set(x,0.02,0); scene.add(edge);
+  return m;
+}
+const zO = zone(-5.8,0x2f6bff), zX = zone(5.8,0xff4d5e);
+const bigO = new THREE.Mesh(new THREE.TorusGeometry(2.3,0.42,16,64), toon(0x2f6bff));
+bigO.rotation.x=-Math.PI/2; bigO.position.set(-5.8,0.05,0); bigO.receiveShadow=true; scene.add(bigO);
+const xMat = toon(0xff4d5e);
+for(const r of [Math.PI/4,-Math.PI/4]){
+  const b = new THREE.Mesh(new THREE.BoxGeometry(5.6,0.12,0.85), xMat);
+  b.rotation.y=r; b.position.set(5.8,0.06,0); b.receiveShadow=true; scene.add(b);
+}
+// 가운데 점선
+for(let z=-5;z<=5;z+=1.25){
+  const d = new THREE.Mesh(new THREE.BoxGeometry(0.18,0.03,0.6), new THREE.MeshBasicMaterial({color:0xc9bfa8}));
+  d.position.set(0,0.02,z); scene.add(d);
+}
+
+// 관객석 (뒤쪽 계단)
+const seats=[];
+for(let i=0;i<3;i++){
+  const s = new THREE.Mesh(new THREE.BoxGeometry(20,0.45*(i+1),1.2), toon([0xb3a6ff,0x9d8cf0,0x8a77ea][i]));
+  s.position.set(0,0.225*(i+1)-0.5,-7.2-i*1.2); s.receiveShadow=true; s.castShadow=true; scene.add(s);
+  for(let k=0;k<9;k++) seats.push(new THREE.Vector3(-8+k*2,0.45*(i+1)-0.5+0.5,-7.2-i*1.2));
+}
+const signC = document.createElement('div');
+signC.innerHTML='<div class="seatname" style="font-size:12px;padding:3px 10px">🏟️ 관객석 — 탈락하면 여기서 응원!</div>';
+
+
+// 캐릭터
+const players=[];
+const names=[['장기',0xffb020,true],['지민',0x2f6bff],['서연',0xff5fa2],['민준',0x22b573],['하은',0x9b5cff],['도윤',0xff7a1a],
+             ['수아',0x18c1d6],['예준',0xe63946],['지우',0x7bd23f],['시우',0x3d5afe],['유나',0xffd400],['태오',0x8d6e63]];
+function makeChar([name,color,me]){
+  const g = new THREE.Group();
+  const body = new THREE.Mesh(new THREE.SphereGeometry(0.55,32,24), toon(color));
+  body.castShadow=true; g.add(body);
+  const LOOKS=[['happy','party'],['big','crown'],['glasses','cap'],['wink','bow'],['sleepy','beanie'],['dot','none'],['big','bow'],['happy','cap'],['dot','party'],['glasses','crown'],['wink','beanie'],['sleepy','none']];
+  const lk=LOOKS[players.length%LOOKS.length];
+  g.add(makeEyes(lk[0]), makeHat(lk[1]));
+  if(me){
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.78,0.07,8,40), new THREE.MeshBasicMaterial({color:0xffd43b}));
+    ring.rotation.x=-Math.PI/2; ring.position.y=-0.5; g.add(ring);
+  }
+  const div=document.createElement('div'); div.className='label'+(me?' me':'');
+  const lab=new CSS2DObject(div); lab.position.set(0,1.3,0); g.add(lab);
+  const p={g,body,div,name,me,lives:2,out:false,target:new THREE.Vector3(),pos:new THREE.Vector3((Math.random()-.5)*16,0.55,(Math.random()-.5)*9),
+           decideAt:0,choice:null,hop:0,seat:null};
+  g.position.copy(p.pos); scene.add(g);
+  setLabel(p); return p;
+}
+function setLabel(p){ p.div.innerHTML = `${p.me?'나 · ':''}${p.name} <span class="h">${'❤️'.repeat(p.lives)}${'🤍'.repeat(2-p.lives)}</span>`; }
+names.forEach(n=>players.push(makeChar(n)));
+// 시작 상태를 다양하게: 몇 명은 라이프 1
+[3,6].forEach(i=>{players[i].lives=1;setLabel(players[i]);});
+[9,10,11].forEach((i,k)=>{const p=players[i];p.lives=0;p.out=true;p.seat=seats[2+k*3];p.g.position.copy(p.seat);p.div.className='label';p.div.innerHTML=`<span class="seatname">${p.name}</span>`;});
+
+const zoneOf = v => (v.x<-1.3 && Math.abs(v.z)<5.5) ? 'O' : (v.x>1.3 && Math.abs(v.z)<5.5) ? 'X' : null;
+
+// 퀴즈 진행
+const QS=[['문어의 심장은 1개다','X'],['바나나는 식물학적으로 베리(장과)다','O'],['만리장성은 우주에서 맨눈으로 보인다','X'],
+          ['사람의 뼈는 성인 기준 206개다','O'],['금붕어의 기억력은 3초다','X'],['번개는 같은 곳에 두 번 칠 수 있다','O']];
+let qi=0, round=3, phase='q', tEnd=0;
+const QTIME=8, RTIME=3.2;
+const $=id=>document.getElementById(id);
+function startQ(now){
+  phase='q'; tEnd=now+QTIME;
+  const [t]=QS[qi%QS.length];
+  $('qt').textContent=t; $('pqt').textContent=t; $('qno').textContent='Q'+round; $('round').textContent=round;
+  $('pqno').textContent=`Q${round} · ROUND ${round}/10`;
+  $('banner').classList.remove('show');
+  zO.material.opacity=zX.material.opacity=.18;
+  for(const p of players){ if(p.out) continue; p.decideAt=now+0.4+Math.random()*(QTIME-1.6); p.choice=null;
+    p.target.copy(p.g.position); }
+}
+function reveal(now){
+  phase='r'; tEnd=now+RTIME;
+  const ans=QS[qi%QS.length][1];
+  const b=$('banner'); b.textContent=`정답은 ${ans}!`; b.className='banner show '+(ans==='O'?'o':'x');
+  (ans==='O'?zO:zX).material.opacity=.45;
+  for(const p of players){
+    if(p.out) continue;
+    if(zoneOf(p.g.position)!==ans){
+      p.lives--; setLabel(p); p.div.classList.remove('hit'); void p.div.offsetWidth; p.div.classList.add('hit');
+      if(p.lives<=0){ p.out=true; p.seat=seats.filter(s=>!players.some(o=>o.seat===s))[Math.floor(Math.random()*8)];
+        setTimeout(()=>{p.div.className='label';p.div.innerHTML=`<span class="seatname">${p.name}</span>`;},900); }
+    }
+  }
+}
+function updateHud(now){
+  const alive=players.filter(p=>!p.out).length;
+  $('alive').textContent=alive; $('standsN').textContent=(players.length-alive)+'명';
+  const me=players[0];
+  $('plives').textContent=me.out?'🏟️ 관객석':'❤️'.repeat(me.lives)+'🤍'.repeat(2-me.lives);
+  const z=zoneOf(me.g.position), w=$('where');
+  if(me.out){w.className='where';w.textContent='관객석에서 👏 박수 · 📣 응원 가능';}
+  else {w.className='where'+(z?' '+z.toLowerCase():''); w.textContent=z?`${z} 구역 안에 있어요`:'아직 구역 밖이에요';}
+  if(phase==='q'){
+    const left=Math.max(0,tEnd-now), f=left/QTIME;
+    $('sec').textContent=Math.ceil(left); $('arc').style.strokeDashoffset=232.5*(1-f);
+    $('ring').classList.toggle('low',left<3); $('pbar').style.width=(f*100)+'%';
+  }
+}
+
+// 응원 리액션
+function react(){
+  const outs=players.filter(p=>p.out); if(!outs.length) return;
+  const p=outs[Math.floor(Math.random()*outs.length)];
+  const d=document.createElement('div'); d.className='react'; d.textContent=Math.random()<.55?'👏':'📣';
+  const o=new CSS2DObject(d); o.position.copy(p.g.position).add(new THREE.Vector3(0,0.9,0)); scene.add(o);
+  const t0=performance.now();
+  (function up(){const k=(performance.now()-t0)/1400; o.position.y+=0.025; d.style.opacity=1-k;
+    if(k<1) requestAnimationFrame(up); else scene.remove(o);})();
+}
+setInterval(react,380);
+
+// 조이스틱 흉내
+function knob(){
+  const me=players[0], v=new THREE.Vector3().subVectors(me.target,me.g.position); v.y=0;
+  const k=$('knob');
+  if(v.length()>0.2){v.normalize(); k.style.transform=`translate(${(v.x-v.z)*0.7*38}px,${(v.x+v.z)*0.5*38}px)`;}
+  else k.style.transform='translate(0,0)';
+}
+
+const clock=new THREE.Clock();
+startQ(0);
+function loop(){
+  const dt=Math.min(clock.getDelta(),0.05), now=clock.elapsedTime;
+  if(phase==='q' && now>=tEnd) reveal(now);
+  else if(phase==='r' && now>=tEnd){
+    qi++; round++; if(round>10) round=1;
+    if(players.filter(p=>!p.out).length<4){ for(const p of players){p.out=false;p.lives=2;p.seat=null;p.div.className='label'+(p.me?' me':'');setLabel(p);} }
+    startQ(now);
+  }
+  for(const p of players){
+    if(p.out && p.seat){ p.target.copy(p.seat); }
+    else if(phase==='q' && now>=p.decideAt && !p.choice){
+      const ans=QS[qi%QS.length][1]; p.choice=Math.random()<.72?ans:(ans==='O'?'X':'O');
+      p.target.set((p.choice==='O'?-5.8:5.8)+(Math.random()-.5)*6,0.55,(Math.random()-.5)*8);
+    }
+    const pos=p.g.position, d=new THREE.Vector3().subVectors(p.target,pos); d.y=0;
+    const dist=d.length(), sp=p.out?7:4.2;
+    if(dist>0.08){
+      const step=Math.min(dist,sp*dt); d.normalize();
+      pos.x+=d.x*step; pos.z+=d.z*step; p.hop+=dt*14;
+      p.g.rotation.y=Math.atan2(d.x,d.z);
+    }
+    const baseY=p.out&&p.seat?p.seat.y:0.55;
+    pos.y = baseY + (dist>0.08?Math.abs(Math.sin(p.hop))*(p.out?0.9:0.22):0);
+    if(p.out && dist<=0.08) pos.y=baseY+Math.abs(Math.sin(now*6+p.name.length))*0.12;
+    const s=dist>0.08?1+Math.sin(p.hop*2)*0.04:1; p.body.scale.set(1/s,s,1/s);
+  }
+  updateHud(now); knob();
+  renderer.render(scene,cam); labelR.render(scene,cam);
+  requestAnimationFrame(loop);
+}
+loop();
+</script>
+</body>
+</html>

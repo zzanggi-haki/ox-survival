@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OX 서바이벌 — 강사</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;800;900&display=swap">
+<link rel="stylesheet" href="css/looks.css">
+<link rel="stylesheet" href="css/host.css">
+<script src="vendor/qrcode.js"></script>
+</head>
+<body>
+
+<!-- ① 관리자 -->
+<main id="admin">
+  <div class="ahead">
+    <div><h1 class="logo"><span>O</span><i>X</i> 서바이벌 <span style="color:var(--ink)">— 새 게임 만들기</span></h1>
+      <small id="storeInfo">퀴즈 세트를 저장하면 다음 강의에도 불러올 수 있어요</small></div>
+  </div>
+  <div class="resume hide" id="resumeBox"><span id="resumeText">진행 중이던 게임이 있어요.</span><button id="resumeBtn">이어서 하기</button></div>
+  <div class="adm">
+    <section class="card">
+      <h2>퀴즈 세트 <small>문제마다 정답 O / X · 해설은 선택</small></h2>
+      <div class="setbar">
+        <select id="setSel" aria-label="저장된 세트"></select>
+        <input id="setName" placeholder="세트 이름 (예: 아이스브레이킹 상식)" maxlength="30">
+        <button class="ghost" id="saveSet" style="padding:0 14px">저장</button>
+        <button class="ghost" id="delSet" style="padding:0 14px">삭제</button>
+      </div>
+      <div class="ql" id="ql"></div>
+      <div class="tools">
+        <button class="ghost" id="addQ">＋ 문제 추가</button>
+        <button class="ghost" id="newSet">새 세트</button>
+        <button class="ghost" id="pasteQ">붙여넣기</button>
+        <button class="ghost" id="shuffleQ">순서 섞기</button>
+      </div>
+      <p class="msg" id="setMsg"></p>
+    </section>
+    <section class="card set">
+      <h2>게임 설정</h2>
+      <div class="it"><div class="top">최대 인원 <b id="maxV">30명</b></div><input type="range" id="maxR" min="2" max="40" value="30"></div>
+      <div class="it"><div class="top">게임 속도</div>
+        <div class="seg" id="speedSeg">
+          <button data-v="slow">느림<small>문제당 15초</small></button><button data-v="normal">보통<small>10초</small></button><button data-v="fast">빠름<small>6초</small></button>
+        </div></div>
+      <div class="it"><div class="top">라이프</div><div class="step"><button data-k="lives" data-d="-1">−</button><b id="livesV">❤️ 2</b><button data-k="lives" data-d="1">＋</button></div></div>
+      <div class="it"><div class="top">라운드 <small style="color:var(--mute);font-weight:700" id="roundHint"></small></div><div class="step"><button data-k="rounds" data-d="-1">−</button><b id="roundsV">10</b><button data-k="rounds" data-d="1">＋</button></div></div>
+      <div class="toggle">정답 공개 때 해설 보여 주기<button class="tg on" id="exTg" aria-label="해설 보여 주기"></button></div>
+      <button class="go" id="openGame">게임 열기 → 대기실 화면으로</button>
+      <p class="msg" id="netInfo"></p>
+    </section>
+  </div>
+  <dialog id="pasteDlg">
+    <h3>문제 붙여넣기</h3>
+    <p>한 줄에 문제 하나. <b>문제 | O 또는 X | 해설(선택)</b> 순서로 쓰세요. 엑셀에서 세 칸을 복사해 붙여넣어도 돼요.<br>예) 문어의 심장은 1개다 | X | 심장이 3개예요</p>
+    <textarea id="pasteTa"></textarea>
+    <div class="row"><button id="pasteCancel">취소</button><button id="pasteAppend">뒤에 추가</button><button class="pri" id="pasteReplace">모두 바꾸기</button></div>
+  </dialog>
+</main>
+
+<!-- ②~⑤ 프로젝터 무대 -->
+<div id="stage" class="hide">
+  <div id="lobby" class="hide">
+    <div class="qrbox"><img id="qrImg" alt="입장 QR"><div class="url" id="joinUrl"></div><small>폰 카메라로 찍어서 입장</small></div>
+    <div class="lright">
+      <div class="logo"><span>O</span><i>X</i> 서바이벌</div>
+      <div class="count">지금 <b id="cnt">0</b>명 입장 <span id="cntMax">/ 최대 30명</span></div>
+      <div class="crowd" id="crowd"></div>
+      <div class="meta" id="meta"></div>
+    </div>
+  </div>
+  <div class="hud hide" id="hud">
+    <div class="brand"><div class="logo"><span>O</span><i>X</i> 서바이벌</div><div class="pill">ROUND <span id="hRound">1</span> <small id="hTotal">/ 10</small></div></div>
+    <div class="qcard"><div class="no" id="hNo">준비</div><div class="t" id="hQ"></div></div>
+    <div class="timer">
+      <div class="ring" id="ring"><svg width="96" height="96"><circle cx="48" cy="48" r="41" stroke="#fff" stroke-width="10" fill="rgba(255,255,255,.88)"/><circle id="arc" cx="48" cy="48" r="41" stroke="#1d2340" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="257.6" stroke-dashoffset="0"/></svg><div class="n" id="sec"></div></div>
+      <div class="chipw">생존 <b id="hAlive">0</b> / <span id="hAll">0</span></div>
+    </div>
+    <div class="note2 hide" id="note2"></div>
+    <div class="banner" id="banner"></div>
+    <div class="explain hide" id="explain"></div>
+    <div class="bottomL">🏟️ 관객석 <span id="hOut">0명</span> · 입장 <span id="hJoin"></span></div>
+  </div>
+  <div id="result" class="hide">
+    <h2 id="resTitle">🏆 최후의 생존자</h2>
+    <div class="podium" id="podium"></div>
+    <div class="rlist" id="rlist"></div>
+    <div class="ctrl"><button id="again" class="pri">한 판 더</button><button id="toAdmin">처음으로</button></div>
+  </div>
+  <div class="ctrl" id="ctrl">
+    <button id="pauseBtn" class="hide">⏸ 일시정지</button>
+    <button id="skipBtn" class="hide">이 문제 건너뛰기</button>
+    <button id="backBtn">← 설정으로</button>
+    <button id="startBtn" class="pri">게임 시작 ▶</button>
+  </div>
+</div>
+
+<script type="module" src="js/host.js"></script>
+</body>
+</html>

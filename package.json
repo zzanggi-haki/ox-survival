@@ -1,0 +1,11 @@
+{
+  "name": "ox-survival",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "OX 서바이벌 — 폰 조이스틱으로 공을 굴려 O/X 구역에 들어가는 3D 서바이벌 퀴즈",
+  "scripts": {
+    "dev": "node dev-server.mjs",
+    "test": "node --test tests/"
+  }
+}

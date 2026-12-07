@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OX 서바이벌 시작하기</title>
+<style>
+  body { font-family: -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; max-width: 720px; margin: 40px auto; padding: 0 20px; line-height: 1.7; color: #1f2430; }
+  h1 { font-size: 28px; margin-bottom: 4px; }
+  h1 b { color: #3b6cf6; } h1 i { color: #ef4b4b; font-style: normal; }
+  .lead { color: #5b6170; margin-top: 0; }
+  h2 { font-size: 20px; margin-top: 36px; border-bottom: 2px solid #e8ebf2; padding-bottom: 6px; }
+  ol > li { margin-bottom: 14px; }
+  .say { display: block; background: #f1f4fb; border-left: 4px solid #3b6cf6; padding: 10px 14px; margin: 8px 0; font-weight: 700; border-radius: 6px; }
+  .warn { background: #fff6e5; border: 1px solid #f3c56b; border-radius: 8px; padding: 12px 16px; margin: 12px 0; }
+  .os { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .os div { background: #f7f8fb; border-radius: 8px; padding: 10px 14px; }
+  .os b { display: block; margin-bottom: 4px; }
+  code { background: #eef0f5; padding: 1px 6px; border-radius: 4px; }
+  small { color: #6b7180; }
+</style>
+</head>
+<body>
+
+<h1><b>O</b><i>X</i> 서바이벌 시작하기</h1>
+<p class="lead">폰으로 공을 굴려 O 또는 X 구역에 들어가 답하는 3D 퀴즈 게임입니다. 아래 순서대로 하면 10분 안에 내 컴퓨터에서 게임을 띄울 수 있어요.</p>
+
+<h2>1. 준비물 (처음 한 번만)</h2>
+<ol>
+  <li><b>Claude 데스크톱 앱</b> — claude.ai 에서 내려받아 설치하고 로그인하세요.
+    <div class="warn">⚠️ 앱 안의 <b>Code</b> 탭(Claude Code)은 <b>유료 요금제(Pro 이상)</b>에서 쓸 수 있어요. 무료 계정이면 Code 탭이 열리지 않아요.</div>
+  </li>
+  <li><b>Node.js</b> — 게임을 내 컴퓨터에서 돌리는 프로그램이에요.
+    <a href="https://nodejs.org" target="_blank">nodejs.org</a> 에서 <b>LTS</b>라고 적힌 버튼을 눌러 설치하세요. 설치 화면에서는 계속 '다음'만 누르면 됩니다.
+    <div class="warn">⚠️ Node.js를 설치한 뒤에는 <b>Claude 앱을 완전히 종료했다가 다시 켜세요.</b> 그래야 Claude가 Node.js를 찾을 수 있어요.<br>
+    <small>이미 설치했는지 모르겠으면 건너뛰어도 괜찮아요. 없으면 Claude가 알려 줍니다.</small></div>
+  </li>
+</ol>
+
+<h2>2. 게임 파일 받기</h2>
+<p>깃허브 주소: <a href="https://github.com/zzanggi-haki/ox-survival" target="_blank">https://github.com/zzanggi-haki/ox-survival</a></p>
+<ol>
+  <li>위 주소를 열고 초록색 <b>Code</b> 버튼 → <b>Download ZIP</b> 을 누릅니다. (깃허브 회원가입은 필요 없어요)</li>
+  <li>받은 <code>ox-survival-main.zip</code> 의 압축을 풉니다.
+    <div class="os">
+      <div><b>🍎 맥</b>zip 파일을 더블클릭하면 같은 자리에 <code>ox-survival-main</code> 폴더가 생겨요.</div>
+      <div><b>🪟 윈도우</b>zip 파일을 <b>오른쪽 클릭 → 압축 풀기(모두 추출)</b>. zip을 더블클릭해 안을 보기만 하면 안 돼요.</div>
+    </div>
+  </li>
+</ol>
+<div class="warn">⚠️ 폴더 이름은 <code>ox-survival-main</code> 이에요. 윈도우에서는 그 안에 같은 이름 폴더가 하나 더 생길 수 있어요. 다음 단계에서는 <b>이 <code>시작하기.html</code> 파일이 바로 들어 있는 폴더</b>를 고르세요.<br>
+<small>압축을 푼 폴더는 바탕화면이나 문서 폴더처럼 찾기 쉬운 곳으로 옮겨 두면 편해요.</small></div>
+
+<h2>3. Claude에서 폴더 열기</h2>
+<ol>
+  <li>Claude 앱을 열고 위쪽의 <b>Code</b> 탭을 누릅니다.</li>
+  <li>새 세션을 시작하면서 작업할 <b>폴더를 고르는 칸</b>(폴더 모양 아이콘)을 눌러, 위에서 말한 <code>ox-survival-main</code> 폴더를 고릅니다.
+    <br><small>앱 버전에 따라 버튼 이름이 조금 다를 수 있어요.</small></li>
+  <li>메시지 칸에 이렇게 적고 보내세요.
+    <span class="say">OX 퀴즈 게임 실행해줘</span>
+  </li>
+</ol>
+<div class="warn">⚠️ Claude가 <b>"이 명령을 실행해도 될까요?"</b> 하고 물으면 내용을 보고 <b>허용(Allow)</b>을 누르면 됩니다. 이 게임은 <code>node dev-server.mjs</code> 같은 명령으로 내 컴퓨터 안에서만 실행돼요.</div>
+
+<h2>4. 게임 해 보기 (내 컴퓨터에서)</h2>
+<ol>
+  <li>크롬 같은 인터넷 브라우저에서 <b>http://localhost:4320/host</b> 를 엽니다. 강사 화면이에요.</li>
+  <li>예시 퀴즈가 들어 있으니 바로 <b>게임 열기</b>를 누르세요. QR과 주소가 나옵니다.</li>
+  <li>QR 아래 주소(<code>localhost:4320/?r=방코드</code>)를 <b>같은 브라우저의 새 탭</b>에 붙여 넣으면 참가자 한 명이 들어와요. 탭을 2개 이상 열고 <b>게임 시작</b>을 누르세요.</li>
+</ol>
+<div class="warn">⚠️ 지금은 <b>연습 모드</b>예요. 강사 화면과 참가자 탭이 <b>같은 컴퓨터, 같은 브라우저</b>에 있어야만 연결돼요. QR을 폰으로 찍어도 들어갈 수 없어요. 실제 폰으로 하려면 5번을 하세요.</div>
+
+<h2>5. 실제 수업에서 폰으로 하기 (선택)</h2>
+<p>Claude에게 이렇게 말하세요.</p>
+<span class="say">실제 폰으로 할 수 있게 인터넷에 올려줘</span>
+<p>Claude가 무료 서비스 두 곳(Supabase, Vercel)에 올리는 과정을 한 단계씩 알려 줘요. 30분 정도 걸리고, 그동안 <b>회원가입과 로그인은 직접</b> 하셔야 해요. 깃허브 계정이 있으면 깃허브 첫 화면의 <b>Deploy with Vercel</b> 버튼으로 더 쉽게 올릴 수도 있어요. 끝나면 강사용 주소를 받게 되고, 수업 때는 그 주소를 열고 참가자는 QR을 찍어 들어옵니다.</p>
+<div class="warn">⚠️ 마지막에 받는 <b>강사 주소(<code>#k=</code>가 붙은 주소)</b>는 나만 보관하세요. 이 주소가 있으면 퀴즈 세트를 고칠 수 있어요.</div>
+
+<h2>6. 바꿔 보고 싶을 때</h2>
+<p>Claude에게 하고 싶은 걸 그냥 말하면 돼요. 예를 들면:</p>
+<span class="say">하트를 3개로 바꿔줘</span>
+<span class="say">문제 제한 시간을 15초로 늘려줘</span>
+<span class="say">개인정보보호 주제로 OX 퀴즈 10문제 만들어서 넣어줘</span>
+
+<h2>잘 안 될 때</h2>
+<ul>
+  <li><b>"node를 찾을 수 없다"</b>고 나오면 → Node.js를 설치하고 Claude 앱을 껐다 켜세요.</li>
+  <li><b>localhost:4320 이 안 열리면</b> → Claude에게 <span class="say">게임 서버 다시 켜줘</span></li>
+  <li><b>참가자가 대기실에 안 보이면</b> → 강사 화면과 같은 브라우저의 탭인지 확인하세요.</li>
+  <li>그 밖에는 화면에 뜬 내용을 그대로 Claude에게 붙여 넣고 <b>"이거 왜 이래?"</b>라고 물어보세요.</li>
+</ul>
+
+<h2>폴더 안에 있는 것</h2>
+<ul>
+  <li><code>public/</code> 게임 화면 &nbsp;·&nbsp; <code>api/</code> 인터넷에 올렸을 때 쓰는 서버 기능</li>
+  <li><code>사용법.md</code> 자세한 진행 방법과 올리는 법 &nbsp;·&nbsp; <code>CLAUDE.md</code> Claude가 읽는 작업 안내</li>
+  <li><code>참고자료/</code> 기획서, 디자인 시안, 게임 화면 캡처</li>
+</ul>
+
+</body>
+</html>

@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OX 서바이벌 화면 모음</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;800;900&display=swap">
+<style>
+/* VOICE 밝은 장난감 게임쇼 · IDEA 플레이 화면과 같은 공 캐릭터 세계 · PICTURE 각 화면 자체
+   COLOUR 남색 바탕, O 파랑 #2f6bff, X 빨강 #ff4d5e, 잉크 #1d2340 · TYPE Noto Sans KR 800~900 · LAYOUT 흐름 순서대로 가로 배치 */
+:root{--o:#2f6bff;--x:#ff4d5e;--ink:#1d2340;--mute:#8a90b0;--line:#e3e8f6;--soft:#f1f3fa;--ok:#1aa364}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+body{font-family:'Noto Sans KR',system-ui,sans-serif;background:#141a33;color:#fff;padding:36px 40px 60px}
+h1{font-size:26px;font-weight:900;letter-spacing:-.02em}
+h1 span{color:var(--o)} h1 i{font-style:normal;color:var(--x)}
+.sub{color:#9aa3c7;font-size:14px;margin:6px 0 28px}
+.sec{margin-bottom:44px}
+.sec>h2{font-size:15px;font-weight:800;color:#c9cff0;margin-bottom:14px;display:flex;gap:8px;align-items:center}
+.sec>h2 b{background:#2a3157;color:#fff;border-radius:999px;padding:2px 10px;font-size:12px}
+.row{display:flex;gap:26px;flex-wrap:wrap;align-items:flex-start}
+.cap{font-size:12px;color:#9aa3c7;margin-top:10px;text-align:center;max-width:300px;line-height:1.5}
+
+/* 공 캐릭터 */
+.ball{--c:#ffb020;--s:64px;width:var(--s);height:var(--s);border-radius:50%;position:relative;flex:none;
+  background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.55) 0 12%,transparent 13%),var(--c);
+  box-shadow:inset calc(var(--s)*-.08) calc(var(--s)*-.1) 0 rgba(0,0,0,.18)}
+.ball::before,.ball::after{content:"";position:absolute;width:13%;height:13%;border-radius:50%;background:var(--ink);top:40%}
+.ball::before{left:30%}.ball::after{right:30%}
+.bob{animation:bob 1.1s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-10px) scale(1.04,.96)}}
+@media (prefers-reduced-motion:reduce){.bob,.float{animation:none!important}}
+
+/* 폰 */
+.phone{width:300px;height:620px;border-radius:44px;background:#0d1124;padding:14px;box-shadow:0 30px 70px rgba(0,0,0,.45);border:2px solid #2a3157;flex:none}
+.scr{width:100%;height:100%;border-radius:32px;overflow:hidden;background:linear-gradient(180deg,#eaf5ff,#fff 55%);color:var(--ink);
+  display:flex;flex-direction:column;padding:24px 18px 18px;gap:14px;position:relative}
+.logo{font-size:20px;font-weight:900;text-align:center}
+.logo span{color:var(--o)} .logo i{font-style:normal;color:var(--x)}
+.lbl{font-size:12px;font-weight:800;color:var(--mute)}
+.inp{height:48px;border-radius:14px;border:2px solid var(--line);background:#fff;font:800 17px 'Noto Sans KR';padding:0 14px;color:var(--ink);display:flex;align-items:center;justify-content:space-between}
+.inp.focus{border-color:var(--o)}
+.inp small{font-size:12px;color:var(--mute);font-weight:700}
+.sw{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.sw div{aspect-ratio:1;border-radius:50%;box-shadow:inset -3px -4px 0 rgba(0,0,0,.15);position:relative}
+.sw .on{outline:3px solid var(--ink);outline-offset:2px}
+.sw .used{opacity:.25}
+.sw .used::after{content:"";position:absolute;left:15%;right:15%;top:48%;height:3px;background:var(--ink);transform:rotate(-40deg);border-radius:2px}
+.btn{height:54px;border-radius:16px;background:var(--ink);color:#fff;font:900 17px 'Noto Sans KR';display:grid;place-items:center}
+.btn.blue{background:var(--o)}
+.preview{display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px 0 4px}
+.tag{font-weight:800;font-size:12px;background:#ffd43b;padding:2px 9px 3px;border-radius:999px}
+.note{font-size:12px;color:var(--mute);text-align:center;line-height:1.5}
+.wait{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center}
+.wait h3{font-size:22px;font-weight:900}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.chip{display:flex;gap:5px;align-items:center;background:#fff;border-radius:999px;padding:3px 9px 3px 4px;font-size:12px;font-weight:800;box-shadow:0 2px 6px rgba(29,35,64,.08)}
+.chip .ball{--s:18px}
+.rule{background:var(--soft);border-radius:14px;padding:12px;font-size:13px;font-weight:700;line-height:1.7;color:#4b5175}
+
+
+*,::before,::after{box-sizing:border-box}
+/* 눈 */
+.ball.e-big::before,.ball.e-big::after{width:21%;height:21%;top:35%;background:radial-gradient(circle at 36% 34%,#fff 0 26%,var(--ink) 28%)}
+.ball.e-big::before{left:23%}.ball.e-big::after{right:23%}
+.ball.e-happy::before,.ball.e-happy::after,.ball.e-wink::after{background:transparent;width:19%;height:11%;top:39%;border:calc(var(--s)*.05) solid var(--ink);border-bottom:0;border-radius:50% 50% 0 0/100% 100% 0 0}
+.ball.e-sleepy::before,.ball.e-sleepy::after{height:calc(var(--s)*.05);width:18%;top:46%;border-radius:99px}
+.ball.e-glasses::before,.ball.e-glasses::after{width:27%;height:27%;top:32%;background:radial-gradient(circle,var(--ink) 0 24%,rgba(255,255,255,.4) 27%);border:calc(var(--s)*.045) solid var(--ink)}
+.ball.e-glasses::before{left:20%}.ball.e-glasses::after{right:20%}
+/* 모자 */
+.hat{position:absolute;left:50%;transform:translateX(-50%);pointer-events:none}
+.hat.crown{width:58%;height:34%;top:-24%;background:linear-gradient(#ffe066,#f5b800);clip-path:polygon(0 100%,0 18%,25% 58%,50% 0,75% 58%,100% 18%,100% 100%)}
+.hat.cap{width:80%;height:40%;top:-22%;background:#1d2340;border-radius:50% 50% 6% 6%/100% 100% 8% 8%}
+.hat.cap::after{content:"";position:absolute;left:62%;bottom:0;width:62%;height:26%;background:#2a3157;border-radius:0 60% 60% 0/0 100% 100% 0}
+.hat.beanie{width:78%;height:42%;top:-16%;background:repeating-linear-gradient(90deg,#ff4d5e 0 14%,#e63946 14% 20%);border-radius:50% 50% 10% 10%/90% 90% 12% 12%}
+.hat.beanie::after{content:"";position:absolute;width:30%;aspect-ratio:1;left:35%;top:-22%;background:#fff;border-radius:50%}
+.hat.party{width:44%;height:58%;top:-46%;background:repeating-linear-gradient(135deg,#9b5cff 0 16%,#ffd43b 16% 30%);clip-path:polygon(50% 0,100% 100%,0 100%)}
+.hat.bow{width:60%;height:28%;top:-10%;background:#ff5fa2;clip-path:polygon(0 0,50% 38%,100% 0,100% 100%,50% 62%,0 100%)}
+.hat.bow::after{content:"";position:absolute;width:22%;height:44%;left:39%;top:28%;background:#e63e86;border-radius:40%}
+/* 꾸미기 탭 */
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);background:var(--soft);border-radius:12px;padding:4px;gap:4px}
+.tabs div{text-align:center;padding:7px 0;border-radius:9px;font-size:13px;font-weight:800;color:#6b7194}
+.tabs .on{background:#fff;color:var(--ink);box-shadow:0 2px 6px rgba(29,35,64,.1)}
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.opt{border:2px solid var(--line);border-radius:14px;padding:12px 0 6px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11px;font-weight:800;color:#6b7194;background:#fff}
+.opt.on{border-color:var(--ink);color:var(--ink);background:#f6f9ff}
+.opt .ball{--s:40px}
+.inp.sm{height:40px;font-size:15px;border-radius:12px}
+.scr.entry{gap:10px;padding-top:18px}
+.scr.entry .preview{padding:30px 0 0}
+
+/* 관객석 폰 */
+.out{background:linear-gradient(180deg,#2b2160,#4c3ab0 70%,#6a55d8)!important;color:#fff!important}
+.out .lbl{color:#c4bbff}
+.outhead{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.1);border-radius:16px;padding:12px}
+.outhead b{font-size:16px;font-weight:900;display:block}
+.outhead small{font-size:12px;color:#d6d0ff}
+.big{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rbtn{height:120px;border-radius:22px;background:#fff;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-weight:900;font-size:16px;box-shadow:0 8px 0 rgba(0,0,0,.18)}
+.rbtn em{font-style:normal;font-size:46px;line-height:1}
+.rbtn.y{background:#ffd43b}
+.rbtn small{font-size:11px;color:#6b7194;font-weight:700}
+.live{background:rgba(255,255,255,.1);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.live .q{font-size:14px;font-weight:800;line-height:1.4}
+.split{display:flex;height:30px;border-radius:10px;overflow:hidden;font-size:13px;font-weight:900}
+.split div{display:grid;place-items:center}
+.float{position:absolute;font-size:26px;animation:fl 2.4s ease-in infinite;opacity:0}
+@keyframes fl{0%{opacity:0;transform:translateY(0)}20%{opacity:1}100%{opacity:0;transform:translateY(-120px)}}
+
+/* 노트북 화면 */
+.lap{width:980px;max-width:100%;border-radius:18px;overflow:hidden;background:#f5f7fc;color:var(--ink);box-shadow:0 30px 70px rgba(0,0,0,.45)}
+.bar{height:34px;background:#e6eaf4;display:flex;align-items:center;gap:6px;padding:0 14px}
+.bar i{width:11px;height:11px;border-radius:50%;background:#c9cfe2}
+.bar span{margin-left:14px;font-size:12px;color:var(--mute);background:#fff;border-radius:8px;padding:3px 12px}
+.adm{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;padding:22px}
+.ahead{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center}
+.ahead h3{font-size:22px;font-weight:900}
+.ahead h3 small{font-size:13px;color:var(--mute);font-weight:700;margin-left:8px}
+.card{background:#fff;border-radius:18px;padding:18px;box-shadow:0 4px 16px rgba(29,35,64,.06)}
+.card h4{font-size:15px;font-weight:900;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
+.card h4 small{font-size:12px;color:var(--mute);font-weight:700}
+.ql{display:flex;flex-direction:column;gap:8px}
+.qi{display:grid;grid-template-columns:28px minmax(0,1fr) 92px 22px;gap:10px;align-items:center;border:2px solid var(--line);border-radius:14px;padding:10px 12px;font-size:14px;font-weight:700}
+.qi.edit{border-color:var(--o);background:#f6f9ff}
+.qi .n{font-weight:900;color:var(--mute)}
+.ox{display:flex;border-radius:10px;overflow:hidden;border:2px solid var(--line)}
+.ox div{flex:1;text-align:center;font-weight:900;padding:3px 0;color:#b4b9d3}
+.ox .o.on{background:var(--o);color:#fff}.ox .x.on{background:var(--x);color:#fff}
+.del{color:#c3c8dd;font-weight:900;text-align:center}
+.add{border:2px dashed #c9cfe2;border-radius:14px;padding:11px;text-align:center;font-size:14px;font-weight:800;color:var(--mute)}
+.tools{display:flex;gap:8px;margin-top:10px}
+.ghost{flex:1;border-radius:12px;background:var(--soft);padding:9px;text-align:center;font-size:13px;font-weight:800;color:#4b5175}
+.set{display:flex;flex-direction:column;gap:16px}
+.it .top{display:flex;justify-content:space-between;font-size:14px;font-weight:800;margin-bottom:8px}
+.it .top b{color:var(--o)}
+.slider{height:8px;border-radius:99px;background:var(--line);position:relative}
+.slider i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:var(--o)}
+.slider u{position:absolute;top:50%;width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid var(--o);transform:translate(-50%,-50%)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--soft);border-radius:12px;padding:4px;gap:4px}
+.seg div{text-align:center;padding:8px 0;border-radius:9px;font-size:13px;font-weight:800;color:#6b7194;line-height:1.3}
+.seg div small{display:block;font-size:11px;font-weight:700;opacity:.8}
+.seg .on{background:#fff;color:var(--ink);box-shadow:0 2px 6px rgba(29,35,64,.1)}
+.step{display:flex;align-items:center;gap:10px}
+.step div{width:34px;height:34px;border-radius:10px;background:var(--soft);display:grid;place-items:center;font-weight:900}
+.step b{font-size:18px;min-width:30px;text-align:center}
+.toggle{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:800}
+.tg{width:46px;height:26px;border-radius:99px;background:var(--ok);position:relative}
+.tg::after{content:"";position:absolute;right:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff}
+.go{height:54px;border-radius:16px;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:900;font-size:17px;margin-top:4px}
+
+.ex{display:block;font-size:12px;font-weight:600;color:var(--mute);margin-top:3px}
+.ex.none{color:#b4b9d3}
+.exin{display:block;margin-top:8px;border:2px solid var(--o);border-radius:10px;padding:6px 10px;font-size:12px;font-weight:800;color:var(--o);background:#fff}
+.exin em{display:block;font-style:normal;font-weight:600;color:#b4b9d3;margin-top:2px}
+.qi{align-items:start}.qi .n,.qi .del,.qi .ox{margin-top:2px}
+/* 결과 프로젝터 */
+.res{width:980px;max-width:100%;aspect-ratio:16/9;border-radius:18px;overflow:hidden;position:relative;background:linear-gradient(180deg,#5b6d96,#7c88a8);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:26px;box-shadow:0 30px 70px rgba(0,0,0,.45)}
+.res h3{font-size:36px;font-weight:900;color:#fff;text-shadow:0 4px 0 rgba(0,0,0,.2)}
+.podium{display:flex;gap:16px;align-items:flex-end}
+.pd{display:flex;flex-direction:column;align-items:center;gap:8px}
+.pd .bs{display:flex;gap:6px}
+.pd .bs div{display:flex;flex-direction:column;align-items:center;gap:4px}
+.pd .nm{background:#fff;border-radius:999px;padding:3px 10px;font-weight:900;font-size:13px;color:var(--ink)}
+.pd .blk{border-radius:14px 14px 0 0;display:grid;place-items:center;color:#fff;font-weight:900;font-size:30px}
+.pd.r1 .blk{height:120px;background:linear-gradient(#ffd43b,#f5a800)}.pd.r2 .blk{height:84px;background:linear-gradient(#cfd6ea,#a3acc8)}.pd.r3 .blk{height:60px;background:linear-gradient(#f0b78a,#c98552)}
+.rl{background:#fff;border-radius:16px;padding:10px 14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 16px;width:92%;color:var(--ink)}
+.rl div{display:flex;gap:6px;align-items:center;font-size:12px;font-weight:700;white-space:nowrap}
+.rl b{width:28px;color:var(--mute)}.rl small{color:var(--mute);margin-left:auto;font-weight:600}
+.rbt{display:flex;gap:8px}.rbt span{background:var(--o);color:#fff;border-radius:12px;padding:9px 18px;font-weight:900;font-size:14px}.rbt span+span{background:#fff;color:var(--ink)}
+/* 대기실 프로젝터 */
+.lobby{width:980px;max-width:100%;aspect-ratio:16/9;border-radius:18px;overflow:hidden;position:relative;
+  background:linear-gradient(180deg,#9fd3ff,#d9efff 55%,#f5fbff);color:var(--ink);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:24px;padding:34px 40px;box-shadow:0 30px 70px rgba(0,0,0,.45)}
+.qrbox{background:#fff;border-radius:24px;padding:24px;display:flex;flex-direction:column;align-items:center;gap:12px;box-shadow:0 10px 30px rgba(29,35,64,.15);align-self:center}
+.qr{width:220px;height:220px;display:grid;grid-template-columns:repeat(21,1fr);gap:0}
+.qr i{background:var(--ink)} .qr i.w{background:transparent}
+.url{font-size:15px;font-weight:900}
+.qrbox small{font-size:13px;color:var(--mute);font-weight:700}
+.lright{display:flex;flex-direction:column;gap:14px;justify-content:center}
+.lright h3{font-size:38px;font-weight:900;letter-spacing:-.02em;line-height:1.1}
+.lright h3 span{color:var(--o)} .lright h3 i{font-style:normal;color:var(--x)}
+.count{font-size:18px;font-weight:800}
+.count b{font-size:30px;color:var(--o)}
+.crowd{background:rgba(255,255,255,.7);border-radius:20px;padding:16px;display:flex;flex-wrap:wrap;gap:12px 10px;min-height:170px;align-content:flex-start}
+.mem{display:flex;flex-direction:column;align-items:center;gap:4px;padding-top:12px;width:56px;font-size:11px;font-weight:800}
+.mem .ball{--s:38px}
+.meta{display:flex;gap:8px;flex-wrap:wrap}
+.meta span{background:var(--ink);color:#fff;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:800}
+.hostbtn{position:absolute;right:22px;bottom:18px;background:var(--o);color:#fff;border-radius:14px;padding:10px 18px;font-weight:900;font-size:15px}
+</style>
+</head>
+<body>
+<h1><span>O</span><i>X</i> 서바이벌 — 화면 시안 모음</h1>
+<p class="sub">흐름 순서: ① 관리자 설정 → ② 프로젝터 대기실 → ③ 참가자 입장 → (플레이 화면은 별도 시안) → ④ 탈락 후 관객석 → ⑤ 결과. 문제와 이름은 모두 예시입니다.</p>
+
+<section class="sec">
+  <h2><b>①</b> 관리자 — 퀴즈와 게임 설정 (강사 노트북)</h2>
+  <div class="lap">
+    <div class="bar"><i></i><i></i><i></i><span>ox-survival.vercel.app/admin</span></div>
+    <div class="adm">
+      <div class="ahead"><h3>새 게임 만들기 <small>저장하면 다음 강의에도 그대로 불러올 수 있어요</small></h3></div>
+      <div class="card">
+        <h4>퀴즈 세트: 아이스브레이킹 상식 <small>문제마다 정답 O / X · 해설은 선택</small></h4>
+        <div class="ql" id="ql"></div>
+        <div class="tools"><div class="ghost">＋ 문제 추가</div><div class="ghost">세트 불러오기</div><div class="ghost">붙여넣기</div><div class="ghost">순서 섞기</div></div>
+      </div>
+      <div class="card set">
+        <h4>게임 설정</h4>
+        <div class="it"><div class="top">최대 인원 <b>30명</b></div><div class="slider"><i style="width:58%"></i><u style="left:58%"></u></div></div>
+        <div class="it"><div class="top">게임 속도</div>
+          <div class="seg"><div>느림<small>문제당 15초</small></div><div class="on">보통<small>10초</small></div><div>빠름<small>6초</small></div></div></div>
+        <div class="it"><div class="top">라이프</div><div class="step"><div>−</div><b>❤️ 2</b><div>＋</div></div></div>
+        <div class="it"><div class="top">라운드</div><div class="step"><div>−</div><b>10</b><div>＋</div></div></div>
+        <div class="toggle">정답 공개 때 해설 보여 주기<div class="tg"></div></div>
+        <div class="go">게임 열기 → 대기실 화면으로</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <h2><b>②</b> 프로젝터 대기실 — QR로 들어오면 캐릭터가 하나씩 모여요</h2>
+  <div class="lobby">
+    <div class="qrbox"><div class="qr" id="qr"></div><div class="url">ox-survival.vercel.app</div><small>폰 카메라로 찍어서 입장</small></div>
+    <div class="lright">
+      <h3><span>O</span><i>X</i> 서바이벌</h3>
+      <div class="count">지금 <b id="cnt">12</b>명 입장 <span style="color:var(--mute);font-size:15px">/ 최대 30명</span></div>
+      <div class="crowd" id="crowd"></div>
+      <div class="meta"><span>10라운드</span><span>❤️ 라이프 2</span><span>속도 보통 · 10초</span></div>
+    </div>
+    <div class="hostbtn">게임 시작 ▶</div>
+  </div>
+</section>
+
+<section class="sec">
+  <h2><b>③</b> 참가자 입장 — 이름 → 색깔 · 눈 · 모자 꾸미기 → 대기</h2>
+  <div class="row">
+    <div><div class="phone"><div class="scr entry" id="e0"></div></div><div class="cap">색깔: 12가지. 다른 사람과 겹쳐도 돼요(이름표가 있고 내가 움직이니 구분돼요).</div></div>
+    <div><div class="phone"><div class="scr entry" id="e1"></div></div><div class="cap">눈: 6가지. 위 미리보기 공이 바로 바뀌어요.</div></div>
+    <div><div class="phone"><div class="scr entry" id="e2"></div></div><div class="cap">모자: 없음 포함 6가지. 색깔·눈·모자 모두 겹쳐도 돼요.</div></div>
+    <div>
+      <div class="phone"><div class="scr">
+        <div class="logo"><span>O</span><i>X</i> 서바이벌</div>
+        <div class="wait">
+          <div class="ball bob e-happy" style="--c:#18c1d6;--s:96px"><i class="hat party"></i></div>
+          <h3>민지님, 입장 완료!</h3>
+          <div class="note">강사가 시작하면 이 화면이<br>조이스틱으로 바뀌어요</div>
+          <div class="chips" id="chips"></div>
+        </div>
+        <div class="rule">🕹️ 조이스틱으로 공을 굴려요<br>⏱️ 시간 안에 O 또는 X 구역으로<br>❤️ 틀리면 하트 하나, 두 개 다 잃으면 관객석</div>
+      </div></div>
+      <div class="cap">기다리는 동안 규칙 세 줄과 먼저 들어온 사람들을 보여 줘요.</div>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <h2><b>④</b> 탈락 후 관객석 — 박수와 응원만 할 수 있어요</h2>
+  <div class="row">
+    <div>
+      <div class="phone"><div class="scr out">
+        <div class="outhead"><div class="ball e-happy" style="--c:#18c1d6;--s:46px"><i class="hat party"></i></div><div><b>🏟️ 관객석으로 이동!</b><small>민지님 · 5라운드까지 생존</small></div></div>
+        <div class="live">
+          <div class="lbl">지금 문제 · ROUND 6/10</div>
+          <div class="q">번개는 같은 곳에 두 번 칠 수 있다</div>
+          <div class="split"><div style="width:62%;background:var(--o)">O 5명</div><div style="width:38%;background:var(--x)">X 3명</div></div>
+          <div class="lbl" style="color:#d6d0ff">생존 8명 · 남은 시간 6초</div>
+        </div>
+        <div class="big">
+          <div class="rbtn y"><em>👏</em>박수<small>프로젝터에 뿅</small></div>
+          <div class="rbtn"><em>📣</em>응원<small>프로젝터에 뿅</small></div>
+        </div>
+        <div class="note" style="color:#d6d0ff">누를 때마다 관객석의 내 공 위로<br>리액션이 떠올라요</div>
+        <span class="float" style="left:60px;bottom:250px">👏</span><span class="float" style="left:200px;bottom:240px;animation-delay:.9s">📣</span><span class="float" style="left:130px;bottom:260px;animation-delay:1.6s">👏</span>
+      </div></div>
+      <div class="cap">탈락해도 끝까지 화면을 보며 참여하게. 버튼은 두 개뿐이에요.</div>
+    </div>
+    <div>
+      <div class="phone"><div class="scr">
+        <div class="logo"><span>O</span><i>X</i> 서바이벌</div>
+        <div class="wait">
+          <div style="font-size:46px">🏆</div>
+          <h3>게임 끝!</h3>
+          <div class="outhead" style="background:var(--soft);width:100%;color:var(--ink)"><div class="ball e-happy" style="--c:#18c1d6;--s:46px"><i class="hat party"></i></div><div style="text-align:left"><b>5라운드 생존</b><small style="color:var(--mute)">12명 중 7등 · 맞힌 문제 4개</small></div></div>
+          <div class="chips"><div class="chip"><div class="ball e-big" style="--c:#ffb020"><i class="hat crown"></i></div>장기 🥇</div><div class="chip"><div class="ball" style="--c:#22b573"></div>민준 🥈</div><div class="chip"><div class="ball" style="--c:#ff5fa2"></div>서연 🥉</div></div>
+        </div>
+        <div class="note">최후의 생존자는 프로젝터에서 크게 발표해요</div>
+      </div></div>
+      <div class="cap">덤: 게임이 끝나면 모두의 폰에 내 기록과 상위 3명이 떠요.</div>
+    </div>
+  </div>
+</section>
+
+
+<section class="sec">
+  <h2><b>⑤</b> 프로젝터 결과 — 끝까지 살아남은 사람은 모두 공동 우승</h2>
+  <div class="res">
+    <h3>🏆 공동 우승 3명!</h3>
+    <div class="podium" id="podium"></div>
+    <div class="rl" id="rl"></div>
+    <div class="rbt"><span>한 판 더</span><span>처음으로</span></div>
+  </div>
+  <p class="cap" style="max-width:980px;text-align:left">1등 단상에는 생존자 전원이 함께 올라가요. 나머지는 늦게 탈락한 순 → 맞힌 문제 많은 순이고, 같으면 같은 등수예요. 뒤로 3D 맵과 관객석이 흐리게 보여요(실제 게임 화면).</p>
+</section>
+<script>
+{
+const QS=[['문어의 심장은 1개다','x','심장이 3개예요. 아가미용 2개, 온몸용 1개'],['바나나는 식물학적으로 베리(장과)다','o','딸기는 오히려 베리가 아니에요'],['만리장성은 우주에서 맨눈으로 보인다','x',''],['사람의 뼈는 성인 기준 206개다','o','아기 때는 약 300개, 자라며 붙어요'],['금붕어의 기억력은 3초다','x','몇 달까지 기억한다는 실험이 있어요'],['번개는 같은 곳에 두 번 칠 수 있다','o','높은 건물은 1년에 수십 번도 맞아요']];
+document.getElementById('ql').innerHTML=QS.map((q,i)=>`<div class="qi${i===2?' edit':''}"><span class="n">${i+1}</span><span>${q[0]}${i===2?`<span class="exin">해설 (선택) <em>예: 지구 궤도에서도 맨눈으로는 거의 안 보여요</em></span>`:(q[2]?`<small class="ex">💡 ${q[2]}</small>`:`<small class="ex none">＋ 해설 쓰기</small>`)}</span><div class="ox"><div class="o${q[1]==='o'?' on':''}">O</div><div class="x${q[1]==='x'?' on':''}">X</div></div><span class="del">×</span></div>`).join('')+'<div class="add">7 ~ 10번 문제는 아직 비어 있어요 · 눌러서 쓰기</div>';
+const C=['#ffb020','#2f6bff','#ff5fa2','#22b573','#9b5cff','#ff7a1a','#18c1d6','#e63946','#7bd23f','#3d5afe','#ffd400','#8d6e63'];
+const used=[];
+const EYES=[['dot','동글'],['big','반짝'],['happy','웃는'],['sleepy','졸린'],['wink','윙크'],['glasses','안경']];
+const HATS=[['','없음'],['crown','왕관'],['cap','야구모자'],['beanie','비니'],['party','고깔'],['bow','리본']];
+const ball=(c,e,h,sz,cls='')=>`<div class="ball ${cls} e-${e}" style="--c:${c};--s:${sz}px">${h?`<i class="hat ${h}"></i>`:''}</div>`;
+const SW=C.map((c,i)=>`<div class="${i===6?'on':''}${used.includes(i)?' used':''}" style="background:${c}"></div>`).join('');
+const MC='#18c1d6';
+[0,1,2].forEach(t=>{
+  const eye=t===0?'dot':'happy', hat=t===2?'party':'';
+  let body;
+  if(t===0) body=`<div class="sw">${SW}</div>`;
+  else if(t===1) body=`<div class="opts">${EYES.map(([k,n])=>`<div class="opt${k==='happy'?' on':''}">${ball(MC,k,'',40)}${n}</div>`).join('')}</div>`;
+  else body=`<div class="opts">${HATS.map(([k,n])=>`<div class="opt${k==='party'?' on':''}">${ball(MC,'happy',k,40)}${n}</div>`).join('')}</div>`;
+  document.getElementById('e'+t).innerHTML=`
+    <div class="logo"><span>O</span><i>X</i> 서바이벌</div>
+    <div class="preview">${ball(MC,eye,hat,80,'bob')}<div class="tag" style="background:#fff">민지</div></div>
+    <div class="inp sm">민지<small>2 / 8</small></div>
+    <div class="tabs">${['색깔','눈','모자'].map((n,i)=>`<div class="${i===t?'on':''}">${n}</div>`).join('')}</div>
+    ${body}
+    <div style="flex:1"></div>
+    <div class="btn blue">입장하기</div>`;
+});
+const LOOK=[['big','crown'],['dot','cap'],['happy','bow'],['glasses',''],['sleepy','beanie'],['wink','party'],['happy','party'],['dot','beanie'],['big',''],['glasses','cap'],['wink','bow'],['sleepy','crown']];
+
+
+const N=[['장기',0],['지민',1],['서연',2],['민준',3],['도윤',5],['지우',8],['민지',6],['하은',4],['예준',7],['시우',9],['유나',10],['태오',11]];
+document.getElementById('chips').innerHTML=N.slice(0,6).map(([n,c],i)=>`<div class="chip">${ball(C[c],LOOK[i][0],LOOK[i][1],18)}${n}</div>`).join('')+'<div class="chip" style="padding-left:9px">+5명</div>';
+document.getElementById('crowd').innerHTML=N.map(([n,c],i)=>`<div class="mem">${ball(C[c],LOOK[i][0],LOOK[i][1],38,'bob').replace('style="','style="animation-delay:'+(i*.13).toFixed(2)+'s;')}${n}</div>`).join('');
+// QR 모양 (장식용 가짜 패턴)
+let h='';const f=(r,c,R,Cc)=>r>=R&&r<R+7&&c>=Cc&&c<Cc+7;
+for(let r=0;r<21;r++)for(let c=0;c<21;c++){
+  let on;const fin=[[0,0],[0,14],[14,0]].find(([R,Cc])=>f(r,c,R,Cc));
+  if(fin){const y=r-fin[0],x=c-fin[1];on=(y===0||y===6||x===0||x===6)||(y>=2&&y<=4&&x>=2&&x<=4);}
+  else on=((r*7+c*13+r*c)%5)<2;
+  h+=`<i class="${on?'':'w'}"></i>`;}
+document.getElementById('qr').innerHTML=h;
+
+const R=[['장기',0,'big','crown',1,'끝까지 생존 · 10개'],['민준',3,'glasses','cap',1,'끝까지 생존 · 9개'],['서연',2,'happy','bow',1,'끝까지 생존 · 9개'],
+ ['민지',6,'happy','party',4,'8라운드 탈락 · 6개'],['지우',8,'sleepy','beanie',5,'7라운드 탈락 · 6개'],['하은',4,'wink','none',5,'7라운드 탈락 · 6개'],
+ ['도윤',5,'dot','party',7,'5라운드 탈락 · 4개'],['예준',7,'big','none',8,'4라운드 탈락 · 3개'],['유나',10,'wink','bow',9,'2라운드 탈락 · 1개']];
+const grp=(r)=>R.filter(x=>x[4]===r);
+const col=(arr,cls)=>`<div class="pd ${cls}"><div class="bs">${arr.map(x=>`<div>${ball(C[x[1]],x[2],x[3]==='none'?'':x[3],46,'bob')}<span class="nm">${x[0]}</span></div>`).join('')}</div><div class="blk" style="width:${Math.max(110,arr.length*62)}px">${arr[0][4]}</div></div>`;
+document.getElementById('podium').innerHTML=col(grp(4),'r2')+col(grp(1),'r1')+col(grp(5),'r3');
+document.getElementById('rl').innerHTML=R.map(x=>`<div><b>${x[4]}등</b>${ball(C[x[1]],x[2],x[3]==='none'?'':x[3],20)}${x[0]}<small>${x[5]}</small></div>`).join('');
+}
+</script>
+</body>
+</html>
